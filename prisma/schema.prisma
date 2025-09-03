@@ -1,0 +1,56 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  // output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Employee{
+  id Int @id @default(autoincrement())
+  nom String
+  prenom String 
+  email String @unique
+  poste String
+  materiel Materiel[]
+}
+
+model Materiel {
+  id Int @id @default(autoincrement())
+  reference String 
+  designation String
+  etat String
+  disponibilite String
+  dateAchat DateTime?
+  dateAffectation DateTime ?
+  dateRetour DateTime ?
+  idEmploye Int?
+  idCategorie Int
+  employe Employee? @relation(fields: [idEmploye], references: [id])
+  categorie Categorie @relation(fields: [idCategorie], references: [id])
+}
+
+model Categorie {
+  id Int @id @default(autoincrement())
+  libele String
+  materiel Materiel[]
+   notifications Notification[]
+}
+
+model Notification {
+  id          Int      @id @default(autoincrement())
+  message     String
+  type        String  
+  lu        Boolean  @default(false)
+  createdAt   DateTime? @default(now())
+  idCategorie Int?
+  categorie   Categorie? @relation(fields: [idCategorie], references: [id])
+}
